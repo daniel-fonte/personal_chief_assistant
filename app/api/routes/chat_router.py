@@ -3,11 +3,13 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Request
 from langchain_core.messages import HumanMessage
 
-from app.api.schemas.chat import ChatRequest, ChatResponse
-from app.tools.tavily import SearchState, tavily_state
+from app.api.deps import CurrentUserDep
+from app.api.dtos.chat_dto import ChatRequestDTO, ChatResponseDTO
+from app.tools.tavily_tool import tavily_state
+from app.context.search_context import SearchState
+from app.context.user_context import UserSchema
 
-router = APIRouter()
-
+router = APIRouter(tags=["chat"])
 
 def _message_text(content: Any) -> str:
     if isinstance(content, str):
@@ -21,15 +23,20 @@ def _message_text(content: Any) -> str:
     return str(content)
 
 
-@router.post("/chat", response_model=ChatResponse)
-async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
+@router.post("/chat", response_model=ChatResponseDTO)
+async def chat(
+    payload: ChatRequestDTO, request: Request, current_user: CurrentUserDep
+) -> ChatResponseDTO:
     """Send a message to the agent and return its final answer."""
+    # Scope the conversation to the user so nobody can read another user's thread.
+    thread_id = f"user:{current_user.id}:{payload.thread_id}"
     state = SearchState()
     token = tavily_state.set(state)
     try:
         result = await request.app.state.agent.ainvoke(
             {"messages": [HumanMessage(content=payload.message)]},
-            config={"configurable": {"thread_id": payload.thread_id}},
+            config={"configurable": {"thread_id": thread_id}},
+            context=UserSchema(user_name=current_user.name, user_id=current_user.id),
         )
     except Exception as exc:
         raise HTTPException(status_code=502, detail="Falha ao processar a mensagem.") from exc
@@ -45,4 +52,4 @@ async def chat(payload: ChatRequest, request: Request) -> ChatResponse:
         ),
         "",
     )
-    return ChatResponse(response=answer, thread_id=payload.thread_id)
+    return ChatResponseDTO(response=answer, thread_id=payload.thread_id)

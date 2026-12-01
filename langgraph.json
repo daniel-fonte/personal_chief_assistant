@@ -1,7 +1,7 @@
 {
     "dependencies": ["."],
     "graphs": {
-        "restaurant": "./app/agent/personal_chief.py:STUDIO_AGENT"
+        "restaurant": "./app/agent/personal_chief_agent.py:STUDIO_AGENT"
     },
     "env": ".env"
 }

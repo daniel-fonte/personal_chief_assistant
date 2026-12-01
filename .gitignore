@@ -3,3 +3,7 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Local database data and Docker secrets
+data/
+docker/postgres/postgres_password.txt

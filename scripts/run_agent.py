@@ -7,12 +7,12 @@ load_dotenv()
 from langchain.mcp import MCPAdapter
 from langchain_core.messages import HumanMessage
 
-from app.agent.personal_chief import initialize_agent
+from app.agent.personal_chief_agent import initialize_agent
 
 from langchain.messages import AIMessageChunk, AIMessage, AnyMessage, ToolMessage
 from app.mcp.connections import MCP_GROUP
-from app.tools.tavily import create_controlled_tavily_tool
-from app.tools.tinyfish import create_controlled_tinifish
+from app.tools.tavily_tool import create_controlled_tavily_tool
+from app.tools.tinyfish_tool import create_controlled_tinifish
 
 async def main():
     async with MCPAdapter(MCP_GROUP) as adapter:

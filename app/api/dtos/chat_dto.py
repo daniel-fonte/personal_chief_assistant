@@ -1,7 +1,7 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class ChatRequest(BaseModel):
+class ChatRequestDTO(BaseModel):
     """Input accepted by the chat endpoint."""
 
     model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
@@ -10,7 +10,7 @@ class ChatRequest(BaseModel):
     thread_id: str = Field(strict=True, min_length=1, max_length=128)
 
 
-class ChatResponse(BaseModel):
+class ChatResponseDTO(BaseModel):
     """Agent reply returned by the chat endpoint."""
 
     response: str

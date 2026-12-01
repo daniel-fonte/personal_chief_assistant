@@ -1,20 +1,10 @@
 
 from langchain.tools import tool
 import json
-import asyncio
 
 from contextvars import ContextVar
-from dataclasses import dataclass, field
-
-
-@dataclass
-class SearchState:
-    count: int = 0
-    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
-
 
 tavily_state = ContextVar("tavily_state", default=None)
-
 
 def create_controlled_tavily_tool(mcp_tool, max_calls=1):
 

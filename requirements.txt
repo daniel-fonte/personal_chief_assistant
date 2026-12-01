@@ -7,3 +7,7 @@ langchain[mcp]
 langchain-groq
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
+sqlmodel
+psycopg2-binary
+pwdlib[argon2]
+pyjwt>=2.9
