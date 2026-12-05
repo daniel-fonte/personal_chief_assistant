@@ -2,7 +2,6 @@ from langchain_ollama import ChatOllama
 from langgraph.checkpoint.memory import InMemorySaver
 from langchain.agents import create_agent
 from langchain.agents.middleware import SummarizationMiddleware, LLMToolSelectorMiddleware
-from app.tools.tavily_tool import tavily_state
 from app.agents.supervisor.prompts import SYSTEM_PROMPT, SUMMARY_PROMPT, TOOL_SELECTION_PROMPT
 from app.core.context import UserContext
 from app.core.state import SupervisorState

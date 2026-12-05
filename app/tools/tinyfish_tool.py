@@ -19,4 +19,3 @@ def create_controlled_tinifish(mcp_tool) -> list[BaseTool]:
         return await mcp_tool.ainvoke(arguments)
 
     return [controlled_tinifish_fetch_content]
-        

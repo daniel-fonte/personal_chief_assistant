@@ -1,23 +1,26 @@
 from langchain.tools import tool, ToolRuntime
 from langgraph.types import Command
 from langchain.messages import ToolMessage
-from app.core.state import RecipeState, SupervisorState
+from app.core.state import SupervisorState
 from app.core.context import UserContext
 
-def recipes_state_tools():
 
-    @tool("update_recipes_state")
-    def update_recipes_state(recipes: str, runtime: ToolRuntime[UserContext, RecipeState]):
-        """Add a recipe to the conversation state."""
+def user_tools():
 
-        return Command(
-            update={
-                "recipes": [recipes],
-                "messages": [ToolMessage("Successfully updated recipes state", tool_call_id=runtime.tool_call_id)]
-            }
-        )
+    @tool("get_username")
+    def get_username(runtime: ToolRuntime[UserContext]) -> str:
+        """Get current username from user"""
 
-    return [ update_recipes_state ]
+        # runtime.context is None when the agent is invoked without context=
+        if runtime.context is None:
+            return "Username not available."
+
+        username = runtime.context.user_name
+
+        return username
+
+    return [ get_username ]
+
 
 def supervisor_state_tools():
 

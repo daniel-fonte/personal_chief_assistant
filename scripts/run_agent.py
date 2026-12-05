@@ -9,7 +9,11 @@ from langchain_core.messages import HumanMessage
 
 from app.agents.supervisor.agent import initialize_agent as initialize_supervisor_agent
 from app.agents.recipes.agent import initialize_agent as initialize_recipes_agent
+from app.agents.nutrition_facts.agent import initialize_agent as initialize_nutrition_facts_agent
+
 from app.agents.recipes.tool_wrapper import create_recipes_tool_wrapper
+from app.agents.nutrition_facts.tool_wraper import create_nutrition_facts_tool_wrapper
+
 from app.core.state import SearchState
 from app.core.context import UserContext
 from app.tools.tavily_tool import tavily_state
@@ -20,10 +24,14 @@ async def main():
     # run stays inside it.
     async with mount_tools(verbose=False) as tools:
         recipes_tools = await initialize_recipes_agent(tools["recipes_tools"])
+        nutrition_tools = await initialize_nutrition_facts_agent(tools["nutrition_facts"])
 
         recipes_agent = create_recipes_tool_wrapper(recipes_tools)
+        nutrition_facts_agent = create_nutrition_facts_tool_wrapper(nutrition_tools)
 
-        supervisor = await initialize_supervisor_agent(tools["user_tools"] + [recipes_agent] + tools["supervisor_tools"])
+        subagents = [recipes_agent, nutrition_facts_agent]
+
+        supervisor = await initialize_supervisor_agent(tools["user_tools"] + subagents + tools["supervisor_tools"])
 
         thread_config = {"configurable": {"thread_id": "1"}}
 

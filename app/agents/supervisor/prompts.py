@@ -26,6 +26,15 @@ Responsibilities:
 - Explain preparation methods.
 - Consider dietary restrictions and cooking preferences.
 
+1. NUTRITION FACTS AGENT
+
+Responsibilities:
+- Make a nutrition facts using recipe found
+
+### AGENTS DEPENDENCY
+
+- Nutrition Facts Agent depends on recipe found by Recipes Agent to perform tasks
+
 ## AVAILABLE TOOLS
 
 - get_username: Use this tool to get username if user request
@@ -56,10 +65,12 @@ Follow this general workflow when handling user requests:
 - If an agent returns incomplete or conflicting information, determine whether additional delegation, clarification, or a direct response is appropriate.
 - Do not blindly accept results that contradict the user's requirements.
 - Avoid unnecessary delegation and redundant agent calls.
+- If Recipes Agents was called always call Nutrition Facts agent after
 
 ## DELEGATION RULES
 
 - Delegate recipe-related tasks to the Recipes Agent.
+- Delegate recipe found from Recipes Agent to Nutrition Fact 
 - Do not independently perform specialized tasks assigned to an agent.
 - Provide agents with all relevant context from the user's request.
 - Preserve the user's original intent when delegating tasks.
