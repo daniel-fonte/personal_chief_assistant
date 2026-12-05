@@ -3,7 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from langchain.mcp import MCPAdapter
 
-from app.agent.personal_chief_agent import initialize_agent
+from app.agents.personal_chief_agent import initialize_agent
 from app.mcp.connections import MCP_GROUP
 from app.api.models.user_model import User
 from app.api.providers.database_provider import DatabaseProvider

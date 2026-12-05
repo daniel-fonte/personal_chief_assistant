@@ -4,79 +4,71 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-from langchain.mcp import MCPAdapter
+from langchain.messages import AIMessageChunk, ToolMessage
 from langchain_core.messages import HumanMessage
 
-from app.agent.personal_chief_agent import initialize_agent
-
-from langchain.messages import AIMessageChunk, AIMessage, AnyMessage, ToolMessage
-from app.mcp.connections import MCP_GROUP
-from app.tools.tavily_tool import create_controlled_tavily_tool
-from app.tools.tinyfish_tool import create_controlled_tinifish
+from app.agents.supervisor.agent import initialize_agent as initialize_supervisor_agent
+from app.agents.recipes.agent import initialize_agent as initialize_recipes_agent
+from app.agents.recipes.tool_wrapper import create_recipes_tool_wrapper
+from app.core.state import SearchState
+from app.core.context import UserContext
+from app.tools.tavily_tool import tavily_state
+from app.tools.tool_registry import mount_tools
 
 async def main():
-    async with MCPAdapter(MCP_GROUP) as adapter:
-        mcp_tools = await adapter.list_tools()
+    # The MCP tools only work while this context is open, so the whole agent
+    # run stays inside it.
+    async with mount_tools(verbose=False) as tools:
+        recipes_tools = await initialize_recipes_agent(tools["recipes_tools"])
 
-        for tool in mcp_tools:
-            print("=" * 60)
-            print("NAME:", tool.name)
-            print("DESCRIPTION:", tool.description)
+        recipes_agent = create_recipes_tool_wrapper(recipes_tools)
 
-        originalSearchTavilyTool = next(
-            tool for tool in mcp_tools if tool.name == "tavily_tavily_search"
-        )
+        supervisor = await initialize_supervisor_agent(tools["user_tools"] + [recipes_agent] + tools["supervisor_tools"])
 
-        originalTinifishFetchContent = next(
-            tool for tool in mcp_tools if tool.name == "tinyFish_fetch_content"
-        )
+        thread_config = {"configurable": {"thread_id": "1"}}
 
-        tavily_search_controlled = create_controlled_tavily_tool(originalSearchTavilyTool, 5)
-        tinifish_fetch_content_controlled = create_controlled_tinifish(originalTinifishFetchContent)
-        
-        mcp_tools = [
-            tavily_search_controlled,
-            tinifish_fetch_content_controlled
-        ]
-        
-        agent = await initialize_agent(mcp_tools)
-
-        thread_config = { "configurable": {"thread_id": "1"} }
+        user_context = UserContext(user_name="Terminal", user_id=0)
 
         question = HumanMessage(
             content="""
-                Tenho interesse em preparar uma lasanha à bolonhesa, mas quero pesquisar antes de começar.
-
-                Faça o seguinte:
-
-                1. Use o Tavily para pesquisar uma receita de lasanha à bolonhesa na internet.
-                2. Use o TinyFish para extrair o contéudo das receitas encontradas e liste os ingredientes, modo de preparo
-                3. Pesquise a tabela nutricional de cada receita
+                Tenho interesse em preparar uma lasanha à bolonhesa para 5 pessoas. Não tenho nenhuma restrição alimentar e alergia
             """
         )
-        
+
         full_message = None
 
-        async for chunk in agent.astream(
-            {"messages": question},
-            stream_mode=["messages", "updates"],
-            version="v2",
-            config=thread_config
-        ):
-            if chunk["type"] == "messages":
-                token, metadata = chunk["data"]
-                if isinstance(token, AIMessageChunk):
-                    print(token.content, end="", flush=True)
-                    full_message = token if full_message is None else full_message + token  
-                    if token.chunk_position == "last":
-                        if full_message.tool_calls:
-                            print(f"Tool calls: {full_message.tool_calls}")
-                        full_message = None
-            elif chunk["type"] == "updates":
-                for source, update in chunk["data"].items():
-                    if source == "tools":
-                        if isinstance(update["messages"][-1], ToolMessage):
-                            print(f"Tool response: {update["messages"][-1].content_blocks}")
+        # The Tavily wrapper refuses to run without a per-execution search state.
+        token = tavily_state.set(SearchState())
+        
+        try:
+            async for chunk in supervisor.astream(
+                {"messages": question},
+                stream_mode=["messages", "updates"],
+                version="v2",
+                config=thread_config,
+                context=user_context,
+            ):
+                if chunk["type"] == "messages":
+                    message_chunk, _ = chunk["data"]
+                    if isinstance(message_chunk, AIMessageChunk):
+                        print(message_chunk.content, end="", flush=True)
+                        full_message = (
+                            message_chunk
+                            if full_message is None
+                            else full_message + message_chunk
+                        )
+                        if message_chunk.chunk_position == "last":
+                            if full_message.tool_calls:
+                                print(f"Tool calls: {full_message.tool_calls}")
+                            full_message = None
+                elif chunk["type"] == "updates":
+                    for source, update in chunk["data"].items():
+                        if source == "tools":
+                            if isinstance(update["messages"][-1], ToolMessage):
+                                print(f"Tool response: {update['messages'][-1].content_blocks}")
+        finally:
+            tavily_state.reset(token)
+
 
 if __name__ == "__main__":
     asyncio.run(main())

@@ -1,6 +1,6 @@
 from dataclasses import dataclass, field
 
 @dataclass
-class UserSchema:
+class UserContext:
     user_name: str
     user_id: int
