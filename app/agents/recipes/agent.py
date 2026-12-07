@@ -6,24 +6,24 @@ from app.core.state import RecipeState
 from app.core.context import UserContext
 
 # Ollama
-# MODEL = "gpt-oss:20b"
+MODEL = "gpt-oss:20b"
 
 # Groq
-MODEL = "openai/gpt-oss-20b"
+# MODEL = "openai/gpt-oss-20b"
 
 async def initialize_agent(tools):
-    # LLM = ChatOllama(
-    #     model=MODEL,
-    #     temperature=0.3,
-    #     validate_model_on_init=True,
-    #     num_ctx=16384,
-    # )
-
-    LLM = ChatGroq(
+    LLM = ChatOllama(
         model=MODEL,
         temperature=0.3,
-        reasoning_effort='medium'
+        validate_model_on_init=True,
+        num_ctx=16384,
     )
+
+    # LLM = ChatGroq(
+    #     model=MODEL,
+    #     temperature=0.3,
+    #     reasoning_effort='medium'
+    # )
 
     AGENT = create_agent(
         model=LLM,

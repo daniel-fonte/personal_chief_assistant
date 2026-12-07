@@ -7,25 +7,25 @@ from app.core.state import NutritionFactState
 
 
 # Ollama
-# MODEL = "gpt-oss:20b"
+MODEL = "gpt-oss:20b"
 
 # Groq
-MODEL = "openai/gpt-oss-120b"
+# MODEL = "openai/gpt-oss-120b"
 
 
 async def initialize_agent(tools):     
-    # LLM = ChatOllama(
-    #     model=MODEL,
-    #     temperature=0.3,
-    #     validate_model_on_init=True,
-    #     num_ctx=16384,
-    # )
-
-    LLM = ChatGroq(
+    LLM = ChatOllama(
         model=MODEL,
-        temperature=0.2,
-        reasoning_effort='medium'
+        temperature=0.3,
+        validate_model_on_init=True,
+        num_ctx=16384,
     )
+
+    # LLM = ChatGroq(
+    #     model=MODEL,
+    #     temperature=0.2,
+    #     reasoning_effort='medium'
+    # )
 
     AGENT = create_agent(
         model=LLM,

@@ -9,55 +9,55 @@ from app.core.state import SupervisorState
 from langchain_groq import ChatGroq
 
 # Ollama
-# MODEL = "gpt-oss:20b"
-# SUMARIZE_MODEL = "QyrouNnet/summarizer:400m"
-# TOOL_SELECTION_MODEL = "qwen3:4b"
+MODEL = "gpt-oss:20b"
+SUMARIZE_MODEL = "QyrouNnet/summarizer:400m"
+TOOL_SELECTION_MODEL = "qwen3:4b"
 
 # Groq
-MODEL = "openai/gpt-oss-120b"
-SUMARIZE_MODEL = "openai/gpt-oss-20b"
-TOOL_SELECTION_MODEL = "qwen/qwen3.8-27b"
+# MODEL = "openai/gpt-oss-120b"
+# SUMARIZE_MODEL = "openai/gpt-oss-20b"
+# TOOL_SELECTION_MODEL = "qwen/qwen3.8-27b"
 
 async def initialize_agent(tools):
 
-    # TOOL_SELECTION_LLM = ChatOllama(
-    #     model=TOOL_SELECTION_MODEL,
-    #     temperature=0,          # Essencial para seleção determinística
-    #     num_ctx=4096,           # Contexto enxuto economiza VRAM e acelera o prefill
-    #     num_predict=1024,        # A resposta é apenas uma lista curta de nomes de tools
-    #     reasoning=False,        # Desativa tokens de "pensamento" no Qwen 3 para resposta instantânea
-    # )
+    TOOL_SELECTION_LLM = ChatOllama(
+        model=TOOL_SELECTION_MODEL,
+        temperature=0,          # Essencial para seleção determinística
+        num_ctx=4096,           # Contexto enxuto economiza VRAM e acelera o prefill
+        num_predict=1024,        # A resposta é apenas uma lista curta de nomes de tools
+        reasoning=False,        # Desativa tokens de "pensamento" no Qwen 3 para resposta instantânea
+    )
 
-    # SUMARIZE_LLM = ChatOllama(
-    #     model=SUMARIZE_MODEL,
-    #     temperature=0,          # Essencial para seleção determinística
-    #     num_ctx=8192,           # Contexto enxuto economiza VRAM e acelera o prefill
-    #     num_predict=1024,        # A resposta é apenas uma lista curta de nomes de tools
-    #     reasoning=False,        # Desativa tokens de "pensamento" no Qwen 3 para resposta instantânea   
-    # )
-        
-    # LLM = ChatOllama(
-    #     model=MODEL,
-    #     temperature=0.3,
-    #     validate_model_on_init=True,
-    #     num_ctx=16384,
-    # )
-
-    SUMARIZE_LLM = ChatGroq(
+    SUMARIZE_LLM = ChatOllama(
         model=SUMARIZE_MODEL,
         temperature=0,          # Essencial para seleção determinística
+        num_ctx=8192,           # Contexto enxuto economiza VRAM e acelera o prefill
+        num_predict=1024,        # A resposta é apenas uma lista curta de nomes de tools
+        reasoning=False,        # Desativa tokens de "pensamento" no Qwen 3 para resposta instantânea   
     )
-
-    TOOL_SELECTION_LLM = ChatGroq(
-        model=TOOL_SELECTION_MODEL,
-        temperature=0,          # Essencial para seleção determinística,
-    )
-
-    LLM = ChatGroq(
+        
+    LLM = ChatOllama(
         model=MODEL,
         temperature=0.3,
-        reasoning_effort='medium'
+        validate_model_on_init=True,
+        num_ctx=16384,
     )
+
+    # SUMARIZE_LLM = ChatGroq(
+    #     model=SUMARIZE_MODEL,
+    #     temperature=0,          # Essencial para seleção determinística
+    # )
+
+    # TOOL_SELECTION_LLM = ChatGroq(
+    #     model=TOOL_SELECTION_MODEL,
+    #     temperature=0,          # Essencial para seleção determinística,
+    # )
+
+    # LLM = ChatGroq(
+    #     model=MODEL,
+    #     temperature=0.3,
+    #     reasoning_effort='medium'
+    # )
 
     MEMORY = InMemorySaver()
 
@@ -78,7 +78,7 @@ async def initialize_agent(tools):
             LLMToolSelectorMiddleware(
                 model=TOOL_SELECTION_LLM,
                 max_tools=3,
-                always_include=["get_username"],
+                always_include=["get_username", "update_user_request_state", "get_user_request"],
                 system_prompt=TOOL_SELECTION_PROMPT
             )
         ],
